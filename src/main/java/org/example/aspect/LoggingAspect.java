@@ -1,6 +1,7 @@
 package org.example.aspect;
 
 import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.stereotype.Component;
 
@@ -37,10 +38,25 @@ public class LoggingAspect {
 //        System.out.println("Exception Message: " + exception.getMessage());
 //    }
 
-    @After("execution(String org.example.service.StudentService.createStudent(org.example.dto.Student))")
-    public void logAfterMethod() {
-        System.out.println("Log After: Student after log");
-    }
+//    @After("execution(String org.example.service.StudentService.createStudent(org.example.dto.Student))")
+//    public void logAfterMethod() {
+//        System.out.println("Log After: Student after log");
+//    }
 
+    @Around("execution(String org.example.service.StudentService.createStudent(org.example.dto.Student))")
+    public String logAroundMethod(ProceedingJoinPoint jointPoint) throws Throwable {
+        System.out.println("Log Around: Before target method");
+
+        try{
+            String s = (String) jointPoint.proceed();
+            System.out.println("Executing target method");
+            return s;
+        }catch(Exception e){
+            System.out.println("Execution failed: " + e.getMessage());
+            throw e;
+        }finally {
+            System.out.println("Log Around: After target method");
+        }
+    }
 
 }
